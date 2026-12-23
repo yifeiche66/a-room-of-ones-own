@@ -64,7 +64,8 @@ body.dark .inv{filter:invert(1)}
 /* live site, laid out at a desktop width and scaled into the screen; the screenshot under it stays if the frame can't load */
 .slide .site{position:absolute;left:0;top:0;width:1456px;height:864px;border:0;transform:scale(.62525);transform-origin:0 0;opacity:0;transition:opacity .4s;background:#000}
 .slide .site.on{opacity:1}
-.slide .moon{position:absolute;left:50%;top:50%;width:221.466px;height:479.686px;translate:-50% -50%}
+.slide .okbg{position:absolute;inset:0;background:#ddd}
+.slide .moon{object-fit:cover;position:absolute;left:50%;top:50%;width:221.466px;height:479.686px;translate:-50% -50%}
 .lampglow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 75% at 50% 50%,rgba(255,255,255,.05),transparent 70%);mix-blend-mode:screen;z-index:2}
 #scr{position:absolute;inset:0}
 .proj{position:absolute;inset:-20px;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
@@ -317,7 +318,7 @@ const OK={role:'Designer @ OKX',sub:'brand design / visual design / art directio
 const CM={role:'CoMove',sub:'award-winning concept',co:'comove',w:201};
 const CASES=[
   [GH,['<div class="live"><img class="full" src="img/case/g1.webp" alt="ghost.ai website"><iframe class="site" src="https://ghost.ai" title="ghost.ai, live" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>','<div class="live"><img class="full" src="img/case/g2.webp" alt="Ghost desktop app demo"><iframe class="site" src="https://ghost.ai/app" title="ghost.ai/app, live" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>','<p class="ph">campaign shoot photography</p>','<p class="ph">graphic design stuff for ghost</p>']],
-  [OK,['<img class="full" src="img/case/okx1.webp" alt="OKX Crypto Rewind intro screen">','<img class="full" src="img/case/okx2.webp" alt="OKX Rewind screens">','<img class="full" src="img/case/okx3.webp" alt="OKX Rewind trading recap screens">','<img class="full" src="img/case/okx4.webp" alt="OKX Rewind blueprint screens">','<img class="full" src="img/case/okx5.webp" alt="OKX Illustration System">']],
+  [OK,['<div class="okbg"><video class="moon" src="img/case/okx1-moon.mp4" poster="img/case/okx1-moon.webp" autoplay muted loop playsinline aria-label="OKX Crypto Rewind intro screen"></video></div>','<img class="full" src="img/case/okx2.webp" alt="OKX Rewind screens">','<img class="full" src="img/case/okx3.webp" alt="OKX Rewind trading recap screens">','<img class="full" src="img/case/okx4.webp" alt="OKX Rewind blueprint screens">','<img class="full" src="img/case/okx5.webp" alt="OKX Illustration System">']],
   [CM,['<img class="full" src="img/case/cm1.webp" alt="CoMove screens 1">','<img class="full" src="img/case/cm2.webp" alt="CoMove screens 2">','<img class="full" src="img/case/cm3.webp" alt="CoMove screens 3">','<img class="full" src="img/case/cm4.webp" alt="CoMove screens 4">','<img class="full" src="img/case/cm5.webp" alt="CoMove screens 5">','<img class="full" src="img/case/cm6.webp" alt="CoMove screens 6">']]];
 let cs=0, im=0, moving=false, framesBlocked=false;
 /* embedded sites: show the live frame once it loads; if this page isn't allowed to frame other sites, keep the screenshot */
