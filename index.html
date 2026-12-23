@@ -122,6 +122,28 @@ body.dark .eye .st{stroke:#111}
 .notme.said span{background:#000;color:#fff}
 .feet{position:absolute;left:calc(var(--ox)*1px);bottom:0;width:1512px;height:0}
 .feet img{position:absolute;cursor:pointer}
+
+/* lab: an open specimen shelf, lots of cubbies, only a few things on it */
+.shelf{border:1px solid var(--ink);background-image:linear-gradient(to right,var(--ink) 1px,transparent 1px),linear-gradient(to bottom,var(--ink) 1px,transparent 1px);background-size:88px 88px;background-position:-1px -1px}
+.shelf-legs{height:0}
+.spec{position:absolute;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;rotate:var(--t)}
+.spec img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;box-shadow:0 6px 10px rgba(0,0,0,.22);transition:transform .3s}
+.spec:hover img,.spec:focus-visible img{transform:translateY(-5px)}
+.spec .glow{position:relative;z-index:1;padding:14px 26px;font:italic 16px Newsreader,serif;color:#fff;white-space:nowrap;opacity:0;rotate:calc(var(--t)*-1);transition:opacity .25s;
+  text-shadow:0 0 3px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.7),0 0 20px rgba(200,228,255,.85)}
+.spec .glow::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(8,14,28,.66),rgba(8,14,28,.36) 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  mask:radial-gradient(closest-side,#000 55%,transparent);-webkit-mask:radial-gradient(closest-side,#000 55%,transparent)}
+.spec:hover .glow,.spec:focus-visible .glow{opacity:1}
+/* the bench: the picked-up project laid out large */
+#bench{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#bench.on{display:block}
+#bench .sheet{position:absolute;left:50%;top:50%;translate:-50% -46%;width:min(1100px,92vw);max-height:86vh;background:var(--bg);border:1px solid var(--ink);padding:22px 0 18px;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .3s,translate .35s cubic-bezier(.2,.7,.3,1)}
+#bench.in .sheet{opacity:1;translate:-50% -50%}
+#bench h2{margin:0 26px;font:italic 26px Newsreader,serif}
+#bench .x{position:absolute;right:16px;top:14px;width:36px;height:36px;border:1px solid var(--ink);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+#bench .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:26px;padding:0 26px 8px;scrollbar-width:thin}
+#bench .strip img{flex:none;height:min(60vh,520px);width:auto;scroll-snap-align:start;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+#bench .hint{margin:0 26px;font-size:13px;opacity:.6}
 /* first-person blink when swapping feet */
 .lid{position:absolute;left:-40%;width:180%;height:62%;background:#050505;z-index:20;pointer-events:none;visibility:hidden;transition:transform .17s cubic-bezier(.6,0,.9,.6),visibility 0s .17s}
 .lid.t{top:0;border-radius:0 0 50% 50%/0 0 40% 40%;transform:translateY(-102%)}
@@ -199,6 +221,8 @@ body.dark .eye .st{stroke:#111}
   <section class="view" id="v-lab" aria-label="Lab wall"><div class="c">
     <div class="abs title" style="left:1231.3px;top:60.27px;width:72.26px;height:77.2px;display:grid;place-items:center"><span style="rotate:9.38deg">Lab</span></div>
     <img class="abs inv bot" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
+    <div class="abs shelf bot" style="left:196px;top:262px;width:704px;height:440px"></div><div class="abs shelf-legs bot" style="left:196px;top:702px;width:704px"></div>
+    <button class="spec bot" data-p="txt" style="left:299px;top:272px;width:58px;height:72px;--t:-4deg" aria-label="txt experiments"><img src="img/lab/txt4.webp" alt=""><span class="glow">/ txt experiments</span></button><button class="spec bot" data-p="grad" style="left:650px;top:357px;width:60px;height:75px;--t:3deg" aria-label="scad grad show"><img src="img/lab/grad1.webp" alt=""><span class="glow">/ scad grad show</span></button><button class="spec bot" data-p="revair" style="left:386px;top:533px;width:60px;height:75px;--t:-2deg" aria-label="revair"><img src="img/lab/revair5.webp" alt=""><span class="glow">/ revair</span></button><button class="spec bot" data-p="flux" style="left:737px;top:634px;width:62px;height:62px;--t:2deg" aria-label="scad flux"><img src="img/lab/flux1.webp" alt=""><span class="glow">/ scad flux</span></button>
   </div></section>
 
   <!-- 04 playground -->
@@ -247,6 +271,7 @@ body.dark .eye .st{stroke:#111}
   <div class="tip" id="tip" role="status"></div>
 </main>
 
+<div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="sheet"><button class="x" aria-label="Put it back">✕</button><h2 id="bench-t"></h2><div class="strip" id="bench-s" tabindex="0"></div><p class="hint">scroll or use ← → · click outside to put it back</p></div></div>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -300,7 +325,18 @@ function go(dir){
   $('#tip').classList.remove('on'); slide(from,viewEl(),dx,dy); if(!pitch) history.replaceState(null,'','#'+WALLS[wall]); setUI();
 }
 $('#aL').onclick=()=>go('L'); $('#aR').onclick=()=>go('R'); $('#aU').onclick=()=>go('U'); $('#aD').onclick=()=>go('D');
-addEventListener('keydown',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
+
+/* lab: pick a thing off the shelf and it opens on the bench */
+const LAB={txt:['/ txt experiments',['txt1','txt2','txt3','txt4']],grad:['/ scad grad show',['grad1','grad2','grad3','grad4','grad5']],
+  revair:['/ revair',['revair1','revair2','revair3','revair4','revair5']],flux:['/ scad flux',['flux1','flux2','flux3','flux4','flux5','flux6','flux7','flux8','flux9','flux10','flux11','flux12']]};
+let benchFrom=null;
+function openBench(k,btn){const [t,imgs]=LAB[k]; const b=$('#bench'); $('#bench-t').textContent=t;
+  $('#bench-s').innerHTML=imgs.map(n=>`<img src="img/lab/${n}.webp" alt="" loading="lazy">`).join(''); $('#bench-s').scrollLeft=0;
+  benchFrom=btn; b.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('in'))); $('#bench .x').focus()}
+function closeBench(){const b=$('#bench'); if(!b.classList.contains('on')) return; b.classList.remove('in'); setTimeout(()=>b.classList.remove('on'),300); benchFrom?.focus()}
+$$('.spec').forEach(x=>x.onclick=()=>openBench(x.dataset.p,x));
+$('#bench').onclick=e=>{if(e.target.id==='bench') closeBench()}; $('#bench .x').onclick=closeBench;
+addEventListener('keydown',e=>{if($('#bench').classList.contains('on')){if(e.key==='Escape')closeBench(); else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$('#bench-s').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('#bench-s').clientWidth*.6,behavior:'smooth'})} return} const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
 let tx=0,ty=0;
 addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
