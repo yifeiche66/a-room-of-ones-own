@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A room of one's own</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Cedarville+Cursive&display=swap" rel="stylesheet">
+<style>
+/* Built from Yifei's Figma frame "a room of one's own". Content keeps the 1512 x 800 artboard coordinates;
+   the room itself (walls, floor, perspective lines) is redrawn for every window size and runs to the screen edges.
+   Kept from v0.1: cloud sky in the Playground window, glowing type, the live eye. */
+@font-face{font-family:"Char Hand";src:url(fonts/CharHand-Regular.ttf) format("truetype");font-display:swap}
+:root{--bg:#eaeaea;--ink:#000;--ws:1512;--hs:800;--ox:0;--oy:0;--dy:0;--s:1}
+body.dark{--bg:#000;--ink:#fff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:Newsreader,Georgia,serif;transition:background .35s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #6aa0ff;outline-offset:3px}
+#stage{position:fixed;left:0;top:0;width:calc(var(--ws)*1px);height:calc(var(--hs)*1px);transform-origin:0 0;transform:scale(var(--s));overflow:hidden}
+.view{position:absolute;inset:0;display:none;will-change:transform}
+.view.on{display:block}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lines line,.lines rect{stroke:var(--ink);stroke-opacity:.9;stroke-width:1.25;fill:none}
+.c{position:absolute;left:calc(var(--ox)*1px);top:calc(var(--oy)*1px);width:1512px;height:calc((800 + var(--dy))*1px)}
+.mid{translate:0 calc(var(--dy)*.5px)}
+.bot{translate:0 calc(var(--dy)*1px)}
+.abs{position:absolute;display:block}
+.dk{display:none!important}
+body.dark .dk{display:block!important}
+body.dark .lt{display:none!important}
+body.dark .inv{filter:invert(1)}
+.hit{cursor:pointer;transition:transform .2s}
+.hit:hover{transform:translateY(-2px)}
+.title{font:36px "Cedarville Cursive",cursive;white-space:nowrap;line-height:normal}
+
+/* arrows sit on the screen edges */
+.arw{position:absolute;z-index:10;width:44px;height:44px;display:grid;place-items:center}
+.arw img{width:21.66px;height:29.52px}
+.arw[hidden]{display:none}
+#aU{left:calc(var(--ws)*.5px - 22px);top:20px}
+#aD{left:calc(var(--ws)*.5px - 22px);top:calc(var(--hs)*1px - 56px)}#aD img{rotate:180deg}
+#aL{left:15px;top:calc((var(--oy) + 378 + var(--dy)*.5)*1px)}#aL img{rotate:-90deg}
+#aR{left:calc(var(--ws)*1px - 58px);top:calc((var(--oy) + 378 + var(--dy)*.5)*1px)}#aR img{rotate:90deg}
+.arw:hover img{scale:1.15}
+
+/* intro */
+.bio{left:200px;top:144px;width:218px;display:flex;flex-direction:column;gap:16px;font-size:16px}
+.bio p{margin:0;line-height:normal}.bio .nm{font-size:24px}
+.soc{left:200px;top:662px;display:flex;gap:6px}
+.soc a,.soc button{width:24px;height:24px;border:1px solid var(--ink);font-size:16px;line-height:1;display:grid;place-items:center;text-decoration:none}
+.soc a:hover,.soc button:hover{background:var(--ink);color:var(--bg)}
+.tip{position:absolute;z-index:12;left:calc(var(--ws)*.5px);bottom:calc((var(--oy) + 63)*1px);translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 16px;font:20px/normal "Char Hand",cursive;letter-spacing:-.08em;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.tip.on{opacity:1}
+
+/* works */
+.screen{left:160px;top:144px;width:910.366px;height:540px;background:#4e4e4e;overflow:hidden}
+.slide{position:absolute;inset:0}
+.slide .ph{position:absolute;left:0;right:0;top:262px;margin:0;text-align:center;color:#fff;font-size:16px;padding:0 40px}
+.slide .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide .live{position:absolute;inset:0;overflow:hidden}
+/* live site, laid out at a desktop width and scaled into the screen; the screenshot under it stays if the frame can't load */
+.slide .site{position:absolute;left:0;top:0;width:1456px;height:864px;border:0;transform:scale(.62525);transform-origin:0 0;opacity:0;transition:opacity .4s;background:#000}
+.slide .site.on{opacity:1}
+.slide .moon{position:absolute;left:50%;top:50%;width:221.466px;height:479.686px;translate:-50% -50%}
+.lampglow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 70% at 50% 48%,rgba(255,244,220,.10),transparent 70%),radial-gradient(120% 120% at 50% 50%,transparent 60%,rgba(0,0,0,.35));mix-blend-mode:screen}
+#scr{position:absolute;inset:0;filter:sepia(.1) saturate(.92) contrast(.95) brightness(1.02)}
+.proj{position:absolute;inset:-20px;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .5s steps(4) infinite, flick 3.2s ease-in-out infinite}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 80% at 50% 50%,rgba(255,236,200,.06),transparent 62%,rgba(20,12,0,.22));z-index:2}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-9px,6px)}50%{transform:translate(7px,-8px)}75%{transform:translate(-5px,-4px)}100%{transform:translate(0,0)}}
+@keyframes flick{0%,100%{opacity:.07}47%{opacity:.07}50%{opacity:.1}53%{opacity:.06}}
+@media (prefers-reduced-motion:reduce){.proj{animation:none}}
+.shutter{position:absolute;inset:0;background:#141414;opacity:0;pointer-events:none}
+.count{position:absolute;z-index:3;text-shadow:0 0 4px rgba(0,0,0,.6);right:16px;bottom:12px;color:rgba(255,255,255,.75);font-size:13px;letter-spacing:.04em}
+@keyframes sh{0%{opacity:0}18%{opacity:.92}55%{opacity:.92}70%{opacity:.25}76%{opacity:.6}100%{opacity:0}}
+@keyframes outX{to{transform:translateX(calc(var(--d)*-105%));filter:blur(3px) brightness(.6)}}
+@keyframes inX{0%{transform:translateX(calc(var(--d)*105%));filter:blur(6px) brightness(.5)}62%{transform:translateX(calc(var(--d)*-1.2%));filter:blur(3px)}74%{transform:translate(0,-3px);filter:blur(2px)}84%{transform:translate(0,1.5px);filter:blur(.8px)}100%{transform:none;filter:none}}
+@keyframes outY{to{transform:translateY(calc(var(--d)*-105%));filter:blur(3px) brightness(.6)}}
+@keyframes inY{0%{transform:translateY(calc(var(--d)*105%));filter:blur(6px) brightness(.5)}62%{transform:translateY(calc(var(--d)*-1.5%));filter:blur(3px)}74%{transform:translate(-3px,0);filter:blur(2px)}84%{transform:translate(1.5px,0);filter:blur(.8px)}100%{transform:none;filter:none}}
+.screen.go .shutter{animation:sh .62s linear}
+.role{left:1111px;top:370px;width:240px;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.role p{margin:0;line-height:normal}.role .sub{opacity:.7}
+.remote{left:1128px;top:653px;width:221px;height:163px}
+.rbtn{position:absolute;width:42px;height:42px;border-radius:50%;translate:-50% -50%}
+.rbtn:hover{background:rgba(255,255,255,.2)}.rbtn:active{background:rgba(255,255,255,.35)}
+
+/* playground window, with the v0.1 cloud sky */
+.win{left:431px;top:144px;width:919px;height:517px;border:1px solid var(--ink);overflow:hidden;background:linear-gradient(#2c68cf,#4f8fe2 55%,#a8cdf3)}
+.win svg.cl{position:absolute;top:0;left:0;height:100%;width:300%;animation:drift 160s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+.obj{position:absolute;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+.obj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s;filter:drop-shadow(0 10px 14px rgba(0,30,80,.25))}
+.obj:hover img,.obj:focus-visible img{transform:translateY(-6px) rotate(-1deg)}
+/* tag appears on the object on hover, over a dark blurred pool so it stays readable */
+.obj .glow{position:relative;z-index:1;padding:22px 40px;font:italic 22px Newsreader,serif;color:#fff;white-space:nowrap;opacity:0;translate:0 6px;transition:opacity .25s,translate .25s;
+  text-shadow:0 0 3px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.75),0 0 22px rgba(200,228,255,.9)}
+.obj .glow::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(8,14,28,.62),rgba(8,14,28,.35) 55%,transparent);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);mask:radial-gradient(closest-side,#000 55%,transparent);-webkit-mask:radial-gradient(closest-side,#000 55%,transparent)}
+.obj:hover .glow,.obj:focus-visible .glow{opacity:1;translate:0 0}
+
+/* ceiling: live eye on the textured square */
+.sky-sq{position:absolute}
+.sky-sq>img{position:absolute;inset:0;width:100%;height:100%}
+.sky-sq>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.eye .st{fill:none;stroke:#d8d8d6;stroke-linecap:round;stroke-linejoin:round;filter:url(#rough)}
+body.dark .eye .st{stroke:#111}
+
+/* floor */
+.notme{left:0;width:1512px;top:253px;text-align:center;font:24px/normal "Char Hand",cursive;white-space:nowrap;cursor:pointer;margin:0;transition:opacity .2s}
+.notme:hover{opacity:.6}
+.capl{z-index:21}
+#v-down.waking .blur.capl{filter:none}
+.notme span{padding:3px 12px;transition:background .2s,color .2s}
+/* once clicked, the words become a spoken caption, not a button, until the eyes reopen */
+.notme.said{cursor:default;pointer-events:none}
+.notme.said:hover{opacity:1}
+.notme.said span{background:#000;color:#fff}
+.feet{position:absolute;left:calc(var(--ox)*1px);bottom:0;width:1512px;height:0}
+.feet img{position:absolute;cursor:pointer}
+/* first-person blink when swapping feet */
+.lid{position:absolute;left:-40%;width:180%;height:62%;background:#050505;z-index:20;pointer-events:none;visibility:hidden;transition:transform .17s cubic-bezier(.6,0,.9,.6),visibility 0s .17s}
+.lid.t{top:0;border-radius:0 0 50% 50%/0 0 40% 40%;transform:translateY(-102%)}
+.lid.b{bottom:0;border-radius:50% 50% 0 0/40% 40% 0 0;transform:translateY(102%)}
+#v-down.blink .lid{transform:none;visibility:visible;transition:transform .17s cubic-bezier(.6,0,.9,.6),visibility 0s}
+#v-down .blur{transition:filter .35s}
+#v-down.waking .blur{filter:blur(4px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="clouds" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0035 0.009" numOctaves="5" seed="12"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3 -1.45"/></filter>
+  <filter id="cloudsh" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0035 0.009" numOctaves="5" seed="12"/><feColorMatrix type="matrix" values="0 0 0 0 .62 0 0 0 0 .68 0 0 0 0 .78 0 0 0 3 -1.35"/></filter>
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.6" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
+</defs></svg>
+
+<main id="stage">
+  <!-- 01 intro -->
+  <section class="view" id="v-intro" aria-label="Intro wall"><div class="c">
+    <div class="abs mid" style="left:458.29px;top:260.45px;width:66.587px;height:85.96px;display:grid;place-items:center">
+      <img src="img/pic.webp" alt="" style="width:64.676px;height:84.507px;rotate:-1.31deg">
+    </div>
+    <div class="abs bio">
+      <p class="nm">Yifei Chen</p>
+      <p>designer / art director / writer / curious observer of the world.</p>
+      <p>design @ <a href="https://ghost.ai" target="_blank" rel="noopener">ghost</a></p>
+    </div>
+    <div class="abs soc bot">
+      <a href="https://x.com/yifeic" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <a href="https://www.linkedin.com/in/yifeichenn/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8h4.56v14H.22V8zm7.48 0h4.37v1.92h.06c.61-1.15 2.1-2.36 4.32-2.36 4.62 0 5.47 3.04 5.47 7v7.44h-4.56v-6.6c0-1.57-.03-3.6-2.2-3.6-2.2 0-2.53 1.72-2.53 3.49v6.71H7.7V8z"/></svg></a>
+      <a href="https://www.instagram.com/yife.i.chen/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+    <div class="abs bot" style="left:836px;top:553px;width:156px;height:214px">
+      <img class="lt" src="img/chair.webp" alt="chair" style="width:100%;height:100%"><img class="dk" src="img/chair-d.webp" alt="" style="width:100%;height:100%">
+    </div>
+    <div class="abs bot" style="left:1226px;top:264px;width:167px;height:485px">
+      <button class="hit" id="lamp" aria-label="Lamp, switch the light" style="width:100%;height:100%;display:block">
+        <img class="lt" src="img/lamp.webp" alt="" style="width:100%;height:100%"><img class="dk" src="img/lamp-d.webp" alt="" style="width:100%;height:100%">
+      </button>
+    </div>
+    <div class="abs bot" style="left:992px;top:558px;width:214px;height:195px">
+      <button class="hit" data-say="a cup of coffee. still warm" aria-label="Table with coffee" style="width:100%;height:100%;display:block">
+        <img class="lt" src="img/table.webp" alt="" style="width:100%;height:100%"><img class="dk" src="img/table-d.webp" alt="" style="width:100%;height:100%">
+      </button>
+    </div>
+    <div class="abs mid" style="left:443px;top:249px;width:95px;height:108px">
+      <button class="hit" data-say="Hi Yifei!" aria-label="Portrait" style="width:100%;height:100%;display:block">
+        <img class="lt" src="img/frame.webp" alt="" style="width:100%;height:100%"><img class="dk" src="img/frame-d.webp" alt="" style="width:100%;height:100%">
+      </button>
+    </div>
+  </div></section>
+
+  <!-- 02 works -->
+  <section class="view" id="v-work" aria-label="Works wall"><div class="c">
+    <div class="abs title" style="left:1216px;top:60px;width:106.35px;height:83.64px;display:grid;place-items:center"><span style="rotate:10deg">Works</span></div>
+    <div class="abs screen mid" id="screen"><div id="scr"></div><div class="lampglow"></div><div class="proj"></div><div class="shutter"></div><span class="count" id="count"></span></div>
+    <div class="abs role mid" id="role"></div>
+    <div class="abs remote bot">
+      <img class="inv" src="img/remote.svg" alt="" style="width:221px;height:163px">
+      <button class="rbtn" data-r="up" aria-label="Previous case study" style="left:87px;top:37px"></button>
+      <button class="rbtn" data-r="down" aria-label="Next case study" style="left:113px;top:86px"></button>
+      <button class="rbtn" data-r="left" aria-label="Previous image" style="left:63px;top:74px"></button>
+      <button class="rbtn" data-r="right" aria-label="Next image" style="left:132px;top:48px"></button>
+    </div>
+  </div></section>
+
+  <!-- 03 lab -->
+  <section class="view" id="v-lab" aria-label="Lab wall"><div class="c">
+    <div class="abs title" style="left:1231.3px;top:60.27px;width:72.26px;height:77.2px;display:grid;place-items:center"><span style="rotate:9.38deg">Lab</span></div>
+    <img class="abs inv bot" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
+  </div></section>
+
+  <!-- 04 playground -->
+  <section class="view" id="v-playground" aria-label="Playground wall"><div class="c">
+    <div class="abs title" style="left:1175.9px;top:54px;width:185.29px;height:90.41px;display:grid;place-items:center"><span style="rotate:7.42deg">Playground</span></div>
+    <img class="abs inv bot" src="img/pg-table.webp" alt="" style="left:284px;top:585px;width:105px;height:158px">
+    <img class="abs inv bot" src="img/pg-chair.webp" alt="" style="left:128px;top:540px;width:135px;height:213px;scale:-1 1">
+    <div class="abs win mid">
+      <svg class="cl" preserveAspectRatio="none" viewBox="0 0 3000 600" aria-hidden="true"><rect y="18" width="3000" height="600" filter="url(#cloudsh)"/><rect width="3000" height="600" filter="url(#clouds)"/></svg>
+      <a class="obj" href="#playground" style="left:40px;top:319px;width:227px;height:127px"><img src="img/pg-controller.webp" alt="game controller"><span class="glow">/ game design</span></a>
+      <a class="obj" href="#playground" style="left:102px;top:87px;width:357px;height:200px"><img src="img/pg-art.webp" alt="framed painting"><span class="glow">/ art</span></a>
+      <a class="obj" href="#playground" style="left:516px;top:280px;width:402px;height:225px"><img src="img/pg-notebook.webp" alt="notebook and pen"><span class="glow">/ poetry</span></a>
+      <a class="obj" href="#playground" style="left:437px;top:24px;width:417px;height:234px"><img src="img/pg-mac.webp" alt="old computer"><span class="glow">/ dev</span></a>
+    </div>
+  </div></section>
+
+  <!-- ceiling -->
+  <section class="view" id="v-up" aria-label="Ceiling">
+    <div class="sky-sq" id="sq">
+      <img class="lt" src="img/sq.svg" alt=""><img class="dk" src="img/sq-d.svg" alt="">
+      <svg viewBox="0 0 640 640" class="eye" aria-label="a giant eye, watching you">
+        <defs><clipPath id="almond"><path id="almondP"/></clipPath></defs>
+        <g transform="translate(320 330) scale(1.42) rotate(22.24) translate(-204 -160)">
+          <g class="lids" id="lids">
+            <g clip-path="url(#almond)"><g id="iris"><circle class="st" cx="200" cy="160" r="47" stroke-width="5"/><circle class="st" cx="200" cy="160" r="44" stroke-width="2.5" opacity=".6"/></g></g>
+            <path class="st" id="upper" stroke-width="4.5"/>
+            <path class="st" id="lower" stroke-width="4"/>
+            <path class="st" id="lashes" stroke-width="2.6"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- floor -->
+  <section class="view" id="v-down" aria-label="Floor">
+    <div class="c blur capl"><p class="abs notme mid" id="notme" role="button" tabindex="0"><span>( not me )</span></p></div>
+    <div class="feet blur" id="feet"></div>
+    <div class="lid t"></div><div class="lid b"></div>
+  </section>
+
+  <button class="arw" id="aU" aria-label="Look up"><img class="lt" src="img/up.svg" alt=""><img class="dk" src="img/up-d.svg" alt=""></button>
+  <button class="arw" id="aD" aria-label="Look down"><img class="lt" src="img/up.svg" alt=""><img class="dk" src="img/up-d.svg" alt=""></button>
+  <button class="arw" id="aL" aria-label="Turn left"><img class="lt" src="img/up.svg" alt=""><img class="dk" src="img/up-d.svg" alt=""></button>
+  <button class="arw" id="aR" aria-label="Turn right"><img class="lt" src="img/up.svg" alt=""><img class="dk" src="img/up-d.svg" alt=""></button>
+  <div class="tip" id="tip" role="status"></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const WALLS=['intro','work','lab','playground'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let wall=0, pitch=0, busy=false;
+const G={}; // geometry in stage units
+
+/* the room is redrawn for each window: the back wall keeps the artboard's proportions,
+   the side walls, floor and ceiling stretch so the perspective lines meet the screen edges */
+function fit(){
+  const W=innerWidth,H=innerHeight;
+  const s=(H/W>=800/1512)?W/1512:H/800, Ws=W/s, Hs=H/s;
+  const dy=Math.min(Hs-800,320), ox=(Ws-1512)/2, oy=(Hs-800-dy)/2;
+  Object.assign(G,{s,Ws,Hs,dy,ox,oy});
+  const r=document.documentElement.style;
+  r.setProperty('--s',s); r.setProperty('--ws',Ws); r.setProperty('--hs',Hs);
+  r.setProperty('--ox',ox); r.setProperty('--oy',oy); r.setProperty('--dy',dy);
+  const x0=ox+120, x1=ox+1392, yf=oy+720+dy;
+  const room=`<line x1="${x0}" y1="0" x2="${x0}" y2="${yf}"/><line x1="${x1}" y1="0" x2="${x1}" y2="${yf}"/><line x1="${x0}" y1="${yf}" x2="${x1}" y2="${yf}"/><line x1="${x0}" y1="${yf}" x2="0" y2="${Hs}"/><line x1="${x1}" y1="${yf}" x2="${Ws}" y2="${Hs}"/>`;
+  WALLS.forEach(w=>setLines($('#v-'+w),room));
+  const q=640+dy*.55, qx=(Ws-q)/2, qy=(Hs-q)/2, sq=$('#sq');
+  Object.assign(sq.style,{left:qx+'px',top:qy+'px',width:q+'px',height:q+'px'});
+  setLines($('#v-up'),`<rect x="${qx}" y="${qy}" width="${q}" height="${q}"/><line x1="${qx}" y1="${qy}" x2="0" y2="0"/><line x1="${qx+q}" y1="${qy}" x2="${Ws}" y2="0"/><line x1="${qx}" y1="${qy+q}" x2="0" y2="${Hs}"/><line x1="${qx+q}" y1="${qy+q}" x2="${Ws}" y2="${Hs}"/>`);
+}
+function setLines(v,inner){
+  let svg=v.querySelector('.lines');
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lines');svg.setAttribute('aria-hidden','true');v.prepend(svg)}
+  svg.setAttribute('viewBox',`0 0 ${G.Ws} ${G.Hs}`); svg.innerHTML=inner;
+}
+addEventListener('resize',fit); fit();
+
+/* navigation */
+const viewEl=()=>pitch===1?$('#v-up'):pitch===-1?$('#v-down'):$('#v-'+WALLS[wall]);
+function setUI(){ $('#aL').hidden=$('#aR').hidden=pitch!==0; $('#aU').hidden=pitch===1; $('#aD').hidden=pitch===-1; }
+function slide(from,to,dx,dy){
+  if(from===to) return;
+  const ms=reduce?0:520, ease='cubic-bezier(.65,0,.25,1)';
+  to.style.transition='none'; to.style.transform=`translate(${dx*100}%,${dy*100}%)`; to.classList.add('on'); to.offsetWidth;
+  busy=true; [to,from].forEach(e=>e.style.transition=`transform ${ms}ms ${ease}`);
+  to.style.transform='none'; from.style.transform=`translate(${-dx*100}%,${-dy*100}%)`;
+  setTimeout(()=>{from.classList.remove('on');from.style.transform='';busy=false},ms+20);
+}
+function go(dir){
+  if(busy) return; const from=viewEl(); let dx=0,dy=0;
+  if(dir==='R'&&!pitch){wall=(wall+1)%4;dx=1}
+  else if(dir==='L'&&!pitch){wall=(wall+3)%4;dx=-1}
+  else if(dir==='U'&&pitch<1){pitch++;dy=-1}
+  else if(dir==='D'&&pitch>-1){pitch--;dy=1}
+  else return;
+  $('#tip').classList.remove('on'); slide(from,viewEl(),dx,dy); if(!pitch) history.replaceState(null,'','#'+WALLS[wall]); setUI();
+}
+$('#aL').onclick=()=>go('L'); $('#aR').onclick=()=>go('R'); $('#aU').onclick=()=>go('U'); $('#aD').onclick=()=>go('D');
+addEventListener('keydown',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<45) return; if(Math.abs(dx)>Math.abs(dy)) go(dx<0?'R':'L'); else go(dy>0?'U':'D')},{passive:true});
+
+/* intro: click things to get a little label */
+let tt; function say(m){const t=$('#tip');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]'); if(b) say(b.dataset.say)});
+$('#lamp').onclick=()=>{const d=document.body.classList.toggle('dark'); say(d?'light off...':'light on...'); try{localStorage.setItem('room-dark',d?'1':'')}catch(err){}};
+try{if(localStorage.getItem('room-dark')) document.body.classList.add('dark')}catch(err){}
+
+/* works: down = next case (Ghost, OKX, CoMove), up = previous; left/right flip images in a case */
+const GH={role:'Founding Designer @ <a href="https://ghost.ai" target="_blank" rel="noopener">Ghost</a>',sub:'brand design / product design / art direction / design engineering',co:'ghost',w:228};
+const OK={role:'Designer @ OKX',sub:'brand design / visual design / art direction',co:'okx',w:201};
+const CM={role:'CoMove',sub:'award-winning concept',co:'comove',w:201};
+const CASES=[
+  [GH,['<div class="live"><img class="full" src="img/case/g1.webp" alt="ghost.ai website"><iframe class="site" src="https://ghost.ai" title="ghost.ai, live" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>','<div class="live"><img class="full" src="img/case/g2.webp" alt="Ghost desktop app demo"><iframe class="site" src="https://ghost.ai/app" title="ghost.ai/app, live" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>','<p class="ph">campaign shoot photography</p>','<p class="ph">graphic design stuff for ghost</p>']],
+  [OK,['<img class="full" src="img/case/okx1.webp" alt="OKX Crypto Rewind intro screen">','<img class="full" src="img/case/okx2.webp" alt="OKX Rewind screens">','<img class="full" src="img/case/okx3.webp" alt="OKX Rewind trading recap screens">','<img class="full" src="img/case/okx4.webp" alt="OKX Rewind blueprint screens">','<img class="full" src="img/case/okx5.webp" alt="OKX Illustration System">']],
+  [CM,['<img class="full" src="img/case/cm1.webp" alt="CoMove screens 1">','<img class="full" src="img/case/cm2.webp" alt="CoMove screens 2">','<img class="full" src="img/case/cm3.webp" alt="CoMove screens 3">','<img class="full" src="img/case/cm4.webp" alt="CoMove screens 4">','<img class="full" src="img/case/cm5.webp" alt="CoMove screens 5">','<img class="full" src="img/case/cm6.webp" alt="CoMove screens 6">']]];
+let cs=0, im=0, moving=false, framesBlocked=false;
+/* embedded sites: show the live frame once it loads; if this page isn't allowed to frame other sites, keep the screenshot */
+addEventListener('securitypolicyviolation',e=>{if(/frame|child/.test(e.effectiveDirective||e.violatedDirective)){framesBlocked=true;$$('.site').forEach(f=>f.remove())}});
+function liveFrames(el){el.querySelectorAll('.site').forEach(f=>{if(framesBlocked){f.remove();return}f.onload=()=>setTimeout(()=>{if(!framesBlocked&&f.isConnected)f.classList.add('on')},350)})}
+function show(c,i,axis,d){
+  const n=CASES.length; c=(c+n)%n; const L=CASES[c][1].length; i=(i+L)%L;
+  const scr=$('#scr'), old=scr.firstElementChild;
+  const el=document.createElement('div'); el.className='slide'; el.innerHTML=CASES[c][1][i];
+  const p=CASES[c][0]; cs=c; im=i; liveFrames(el);
+  const setText=()=>{$('#role').innerHTML=`<p>${p.role}</p><p class="sub" style="width:${p.w}px">${p.sub}</p>`; $('#count').textContent=L>1?`${i+1} / ${L}`:''};
+  if(!old||!axis||reduce){scr.replaceChildren(el);setText();return}
+  moving=true; const sc=$('#screen'); sc.classList.remove('go'); sc.offsetWidth; sc.classList.add('go');
+  old.style.setProperty('--d',d); el.style.setProperty('--d',d);
+  old.style.animation=`out${axis} .2s cubic-bezier(.5,0,1,1) forwards`;
+  setTimeout(()=>{el.style.animation=`in${axis} .42s cubic-bezier(.2,.7,.3,1) both`; scr.replaceChildren(el); setText()},200);
+  setTimeout(()=>{el.style.animation='';moving=false},640);
+}
+const R={down:()=>show(cs+1,0,'Y',1),up:()=>show(cs-1,0,'Y',-1),
+  right:()=>{if(CASES[cs][1].length>1) show(cs,im+1,'X',1)},left:()=>{if(CASES[cs][1].length>1) show(cs,im-1,'X',-1)}};
+$$('.rbtn').forEach(b=>b.onclick=()=>{if(!moving) R[b.dataset.r]()});
+
+/* ceiling: a drawn eye whose iris follows the cursor and whose lids blink */
+{
+  const bz=(p,t)=>{const u=1-t;return[0,1].map(k=>u*u*u*p[0][k]+3*u*u*t*p[1][k]+3*u*t*t*p[2][k]+t*t*t*p[3][k])};
+  const UP=[[30,170],[110,72],[290,64],[378,186]], LO=[[62,178],[130,236],[290,250],[366,196]];
+  const P=a=>`M${a[0]} C${a[1]} ${a[2]} ${a[3]}`;
+  $('#upper').setAttribute('d',P(UP)); $('#lower').setAttribute('d',P(LO)+' m-306 -18 l-8 -4');
+  $('#almondP').setAttribute('d',`M30 170 C110 72 290 64 378 186 C290 250 130 236 62 178 Z`);
+  let l=''; [.1,.2,.31,.42,.53,.63,.72,.8,.87,.93].forEach((t,k)=>{const a=bz(UP,t),b=bz(UP,t+.01);
+    const nx=b[1]-a[1], ny=-(b[0]-a[0]), m=Math.hypot(nx,ny); const len=[30,42,34,48,38,46,42,38,32,28][k];
+    l+=`M${a[0].toFixed(1)} ${a[1].toFixed(1)} l${(nx/m*len).toFixed(1)} ${(ny/m*len).toFixed(1)} `});
+  $('#lashes').setAttribute('d',l);
+  const iris=$('#iris'), rot=22.24*Math.PI/180;
+  addEventListener('pointermove',e=>{ if(pitch!==1) return; const r=$('#sq').getBoundingClientRect();
+    let dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+    const x=dx*Math.cos(rot)+dy*Math.sin(rot), y=-dx*Math.sin(rot)+dy*Math.cos(rot); const d=Math.hypot(x,y)||1, k=Math.min(1,d/350);
+    iris.setAttribute('transform',`translate(${(x/d*k*95).toFixed(1)} ${(y/d*k*30).toFixed(1)})`)});
+  const lids=$('#lids'); (function blink(){setTimeout(()=>{if(!reduce){lids.setAttribute('transform','translate(0 165) scale(1 .06) translate(0 -165)');setTimeout(()=>lids.removeAttribute('transform'),130)}blink()},2200+Math.random()*3500)})();
+}
+
+/* floor: click "( not me )" (or the feet): you blink, and the feet have changed */
+const FEET=[['claws',399,331,695,469],['bird',402,387,725,413],
+  ['paws',403,253,707,547],['heels',445,267,623,533]];
+let foot=0, swapping=false;
+function drawFeet(){const [n,l,t,w,h]=FEET[foot]; $('#feet').innerHTML=`<img class="inv" src="img/feet-${n}.webp" alt="your feet" style="left:${l}px;bottom:${800-t-h}px;width:${w}px;height:${h}px">`}
+function swapFeet(){
+  if(swapping) return; swapping=true; const v=$('#v-down'), n=$('#notme'), ms=reduce?0:180;
+  n.classList.add('said'); n.blur();
+  v.classList.add('blink');
+  setTimeout(()=>{foot=(foot+1)%FEET.length; drawFeet(); v.classList.add('waking'); v.classList.remove('blink')},ms+60);
+  setTimeout(()=>v.classList.remove('waking'),ms*2+380);
+  setTimeout(()=>{n.classList.remove('said'); swapping=false},ms*2+1100);
+}
+$('#notme').onclick=swapFeet; $('#notme').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swapFeet()}};
+$('#feet').onclick=swapFeet;
+
+/* hash routes: #intro #work #lab #playground, plus #work-ghost #work-okx #work-comove */
+function route(){
+  const [w,c]=location.hash.slice(1).split('-'); const i=WALLS.indexOf(w); if(i<0) return;
+  if(pitch||i!==wall){const from=viewEl(); const d=(i-wall+4)%4===3?-1:1; wall=i; const dy=pitch; pitch=0; slide(from,viewEl(),dy?0:d,dy); setUI();}
+  if(w==='work'&&c){const k=CASES.findIndex(x=>x[0].co===c); if(k>=0) show(k,0,'Y',1)}
+}
+addEventListener('hashchange',route);
+
+const h0=location.hash.slice(1).split('-'); wall=Math.max(0,WALLS.indexOf(h0[0]));
+viewEl().classList.add('on'); show(0,0); drawFeet(); setUI();
+if(h0[1]){const k=CASES.findIndex(x=>x[0].co===h0[1]); if(k>=0) show(k,0)}
+}
+</script>
+</body>
+</html>
