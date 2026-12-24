@@ -304,6 +304,12 @@ body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
 <p id="tvhint"></p>
 <div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="table" id="bench-tb"><p class="tag" id="bench-t"></p><button class="x" aria-label="Put it back">✕</button><p class="hint">click a print to look closer · ← → to flip through · esc or click the floor to put it back</p></div></div>
 <script>
+/* force muted autoplay for videos inserted via innerHTML (Safari/Chrome can leave them paused) */
+function kickVid(v){v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('preload','auto');const go=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{})};if(v.readyState>=2)go();else v.addEventListener('canplay',go,{once:true});go()}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return; if(n.tagName==='VIDEO')kickVid(n); else n.querySelectorAll&&n.querySelectorAll('video[autoplay]').forEach(kickVid)}))).observe(document.documentElement,{childList:true,subtree:true});
+document.querySelectorAll('video[autoplay]').forEach(kickVid);
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>document.querySelectorAll('video[autoplay]').forEach(v=>{if(v.paused)kickVid(v)}),{passive:true}));
+
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const WALLS=['intro','work','lab','playground'];
