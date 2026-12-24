@@ -429,7 +429,7 @@ addEventListener('resize',()=>{if($('#bench').classList.contains('on')){layoutPr
 $('#bench').onclick=e=>{if(e.target.id==='bench') closeBench(); else if(e.target.id==='bench-tb') focusI>=0?focusPrint(-1):closeBench()}; $('#bench .x').onclick=closeBench;
 
 /* lab TV channels: add more as {v:video, url:site, t:label}; a channel with no video shows static */
-const TV=[{v:'img/lab/txt1.mp4',p:'img/lab/txt1-poster.webp',t:'system log',url:''},{v:'img/lab/inspo.mp4',p:'img/lab/inspo-poster.webp',t:'inspo archive',url:'https://yifeiche66.github.io/inspo-archive/'}];
+const TV=[{v:'img/lab/txt1.mp4',p:'img/lab/txt1-poster.webp',t:'system log',url:''},{v:'img/lab/inspo.mp4',p:'img/lab/inspo-poster.webp',t:'inspo archive',url:'https://yifeiche66.github.io/inspo-archive/'},{v:'img/lab/run.mp4',p:'img/lab/run-poster.webp',t:'in which case i would run',url:'https://yifeiche66.github.io/in-which-case-i-would-run/'}];
 let tvc=0, tvZoom=false;
 function tvShow(i,flip){tvc=(i+TV.length)%TV.length; const c=TV[tvc], sc=$('#tvscr');
   sc.className='tvscr'+(c.v?'':' static'); sc.innerHTML=c.v?`<video class="bgv" src="${c.v}" autoplay muted loop playsinline aria-hidden="true"></video><video class="fg" src="${c.v}" poster="${c.p||''}" autoplay muted loop playsinline></video>`:'';
