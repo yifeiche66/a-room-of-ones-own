@@ -370,8 +370,6 @@ addEventListener('resize',fit); fit();
 
 /* navigation */
 const viewEl=()=>pitch===1?$('#v-up'):pitch===-1?$('#v-down'):$('#v-'+WALLS[wall]);
-function placeRhud(){const h=$('#rhud'), r=$('.remote').getBoundingClientRect(); h.style.bottom='22px'; const b=h.getBoundingClientRect();
-  if(b.left<r.right+16&&b.bottom>r.top) h.style.bottom=Math.max(22,innerHeight-r.top+14)+'px'}
 
 function setUI(){ $('#rhud').classList.toggle('on',WALLS[wall]==='work'&&pitch===0);  $('#aL').hidden=$('#aR').hidden=pitch!==0; $('#aU').hidden=pitch===1; $('#aD').hidden=pitch===-1; }
 function slide(from,to,dx,dy){
