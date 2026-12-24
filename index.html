@@ -142,17 +142,36 @@ body.dark .eye .st{stroke:#111}
   background-image:linear-gradient(to right,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px);background-size:32px 32px}
 #bench.in .table{opacity:1;translate:0 0}
 #bench .tag{position:absolute;left:28px;top:22px;margin:0;font:28px/1 "Char Hand",cursive;rotate:-2deg;z-index:400;pointer-events:none}
-#bench .x{position:absolute;right:16px;top:14px;width:40px;height:40px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;z-index:401}
+#bench .x{position:absolute;right:18px;top:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;z-index:401;opacity:.75}#bench .x:hover{opacity:1}
 #bench .hint{position:absolute;left:28px;bottom:16px;margin:0;font-size:13px;opacity:.55;z-index:400;pointer-events:none}
 .print{position:absolute;padding:0;border:0;background:#fff;cursor:zoom-in;box-shadow:0 2px 3px rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.16);
   transform:translate(var(--fx,0),var(--fy,0)) rotate(var(--r)) scale(var(--k,1));transition:transform .45s cubic-bezier(.2,.8,.25,1),box-shadow .3s,opacity .3s;opacity:0}
-.print img{display:block;width:100%;height:100%;object-fit:cover;border:5px solid #fff;pointer-events:none}
+.print video,.print img{display:block;width:100%;height:100%;object-fit:cover;border:5px solid #fff;pointer-events:none}
 #bench.in .print{opacity:1}
 .print.deal{transform:translate(-30vw,40vh) rotate(-25deg) scale(.4)}
 .print:hover{--k:1.04;box-shadow:0 4px 6px rgba(0,0,0,.18),0 18px 32px rgba(0,0,0,.2);z-index:300!important}
 #bench .table.zoomed .print:not(.focus){opacity:.35}
 .print.focus{cursor:zoom-out;z-index:350!important;--r:0deg!important}
 @media (prefers-reduced-motion:reduce){.print,.print.deal{transition:none}}
+
+/* lab TV: small screen in the room; click to lean in close, knobs change the channel */
+#v-lab>.c{transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.2,1)}
+.tv{padding:0;border:0;background:#0b0b0b;border-radius:20%/24%;overflow:hidden;cursor:zoom-in}
+.tvscr,.tvscr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tvscr.static{background:#222 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:60px 60px;animation:tvstatic .25s steps(3) infinite}
+@keyframes tvstatic{0%{background-position:0 0}33%{background-position:-23px 11px}66%{background-position:17px -19px}}
+.tvfx{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(90% 90% at 50% 45%,rgba(255,255,255,.08),transparent 60%,rgba(0,0,0,.45));box-shadow:inset 0 0 10px rgba(0,0,0,.7)}
+.tvch{position:absolute;right:8%;top:7%;font:9px/1 ui-monospace,Menlo,monospace;color:#9f9;text-shadow:0 0 3px #3f3;opacity:0;transition:opacity .2s}
+.tvch.on{opacity:1}
+.tv.flip .tvscr{animation:tvflip .32s ease-out}
+@keyframes tvflip{0%{filter:brightness(3) contrast(.4);transform:scaleY(.04)}60%{transform:scaleY(1.05)}100%{filter:none;transform:none}}
+.knob{width:15px;height:13px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.tv:focus-visible{outline:none}
+.knob:hover{background:rgba(120,160,255,.25)}
+body.tvzoom .arw,body.tvzoom #tip{opacity:0;pointer-events:none}
+body.tvzoom .tv{cursor:pointer}
+#tvhint{position:fixed;left:50%;bottom:22px;translate:-50% 8px;z-index:40;margin:0;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s .5s,translate .3s .5s;white-space:nowrap}
+body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
 /* first-person blink when swapping feet */
 .lid{position:absolute;left:-40%;width:180%;height:62%;background:#050505;z-index:20;pointer-events:none;visibility:hidden;transition:transform .17s cubic-bezier(.6,0,.9,.6),visibility 0s .17s}
 .lid.t{top:0;border-radius:0 0 50% 50%/0 0 40% 40%;transform:translateY(-102%)}
@@ -230,6 +249,8 @@ body.dark .eye .st{stroke:#111}
   <section class="view" id="v-lab" aria-label="Lab wall"><div class="c">
     <div class="abs title" style="left:1231.3px;top:60.27px;width:72.26px;height:77.2px;display:grid;place-items:center"><span style="rotate:9.38deg">Lab</span></div>
     <img class="abs inv bot" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
+    <button class="abs tv bot" id="tv" aria-label="Look closer at the TV" style="left:1094px;top:483px;width:129px;height:100px"><span class="tvscr" id="tvscr"></span><span class="tvfx"></span><span class="tvch" id="tvch"></span></button>
+    <button class="abs knob bot" aria-label="Next channel" style="left:1231px;top:499px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1232px;top:514px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1232px;top:528px"></button>
     <div class="abs shelf mid" style="left:190px;top:150px;width:744px;height:496px"></div>
     <button class="spec mid" data-p="txt" style="left:336px;top:166px;width:80px;height:100px;--t:-4deg" aria-label="txt experiments"><img src="img/lab/txt4.webp" alt=""><span class="glow">/ txt experiments</span></button><button class="spec mid" data-p="grad" style="left:708px;top:290px;width:80px;height:100px;--t:3deg" aria-label="scad grad show"><img src="img/lab/grad1.webp" alt=""><span class="glow">/ scad grad show</span></button><button class="spec mid" data-p="revair" style="left:460px;top:414px;width:80px;height:100px;--t:-2deg" aria-label="revair"><img src="img/lab/revair5.webp" alt=""><span class="glow">/ revair</span></button><button class="spec mid" data-p="flux" style="left:832px;top:538px;width:80px;height:100px;--t:2deg" aria-label="scad flux"><img src="img/lab/flux1.webp" alt=""><span class="glow">/ scad flux</span></button>
   </div></section>
@@ -280,6 +301,7 @@ body.dark .eye .st{stroke:#111}
   <div class="tip" id="tip" role="status"></div>
 </main>
 
+<p id="tvhint"></p>
 <div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="table" id="bench-tb"><p class="tag" id="bench-t"></p><button class="x" aria-label="Put it back">✕</button><p class="hint">click a print to look closer · ← → to flip through · esc or click the floor to put it back</p></div></div>
 <script>
 {
@@ -338,16 +360,20 @@ $('#aL').onclick=()=>go('L'); $('#aR').onclick=()=>go('R'); $('#aU').onclick=()=
 /* lab: pick a thing off the shelf and it opens on the bench */
 const LAB={txt:['/ txt experiments',['txt2','txt3','txt4']],grad:['/ scad grad show',['grad1','grad2','grad3','grad4','grad5']],
   revair:['/ revair',['revair1','revair2','revair3','revair4','revair5']],flux:['/ scad flux',['flux1','flux2','flux3','flux4','flux5','flux6','flux7','flux8','flux9','flux10','flux11','flux12']]};
-const AR={"txt2":0.8,"txt3":0.8,"txt4":0.8,"grad1":0.8,"grad2":1.667,"grad3":0.8,"grad4":0.8,"grad5":0.8,"revair1":0.734,"revair2":0.8,"revair3":0.8,"revair4":0.8,"revair5":0.8,"flux1":0.8,"flux2":0.8,"flux3":0.8,"flux4":1.0,"flux5":1.0,"flux6":1.0,"flux7":1.0,"flux8":1.0,"flux9":1.0,"flux10":1.0,"flux11":1.0,"flux12":1.0};
+const AR={"txt1.mp4":1.994,"txt2":0.8,"txt3":0.8,"txt4":0.8,"grad1":0.8,"grad2":1.667,"grad3":0.8,"grad4":0.8,"grad5":0.8,"revair1":0.734,"revair2":0.8,"revair3":0.8,"revair4":0.8,"revair5":0.8,"flux1":0.8,"flux2":0.8,"flux3":0.8,"flux4":1.0,"flux5":1.0,"flux6":1.0,"flux7":1.0,"flux8":1.0,"flux9":1.0,"flux10":1.0,"flux11":1.0,"flux12":1.0};
 let benchFrom=null, focusI=-1;
 function rnd(seed){let x=seed;return()=>(x=(x*16807)%2147483647)/2147483647}
 function layoutPrints(){const tb=$('#bench-tb'), ps=[...tb.querySelectorAll('.print')]; if(!ps.length) return;
-  const W=tb.clientWidth, H=tb.clientHeight, n=ps.length, cols=Math.ceil(Math.sqrt(n*W/H*.9)), rows=Math.ceil(n/cols);
-  const cw=(W-80)/cols, ch=(H-120)/rows, R=rnd(n*97+7);
-  ps.forEach((p,i)=>{const a=+p.dataset.ar, c=i%cols, r=Math.floor(i/cols);
-    let h=Math.min(ch*1.08, cw*1.08/a), w=h*a;               // a touch bigger than its cell so prints overlap
-    const x=40+c*cw+(cw-w)/2+(R()-.5)*cw*.28, y=70+r*ch+(ch-h)/2+(R()-.5)*ch*.22;
-    Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',zIndex:10+Math.floor(R()*50)}); p.style.setProperty('--r',((R()-.5)*14).toFixed(1)+'deg');
+  const W=tb.clientWidth, H=tb.clientHeight, n=ps.length, T=84, B=64, S=48;   // keep clear of the tag (top) and the hint (bottom)
+  const aw=W-2*S, ah=H-T-B, avg=ps.reduce((t,p)=>t+(+p.dataset.ar),0)/n; let cols=1,best=0;
+  for(let c=1;c<=n;c++){const rr=Math.ceil(n/c), hh=Math.min(ah/rr, aw/c/avg); if(hh*hh*avg>best*1.02){best=hh*hh*avg;cols=c}}
+  const rows=Math.ceil(n/cols);
+  const cw=aw/cols, ch=ah/rows, R=rnd(n*97+7), grow=n>4?1.06:.9;           // many prints overlap a little; a few sit apart
+  ps.forEach((p,i)=>{const a=+p.dataset.ar, c=i%cols, rw=Math.floor(i/cols);
+    let h=Math.min(ch*grow, cw*grow/a), w=h*a; const pad=Math.max(w,h)*.08;   // room for the tilt
+    let x=S+c*cw+(cw-w)/2+(R()-.5)*cw*.22, y=T+rw*ch+(ch-h)/2+(R()-.5)*ch*.18;
+    x=Math.min(Math.max(x,S/2+pad),W-S/2-pad-w); y=Math.min(Math.max(y,T-10+pad),H-B-pad-h);
+    Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',zIndex:10+Math.floor(R()*50)}); p.style.setProperty('--r',((R()-.5)*12).toFixed(1)+'deg');
     p.dataset.cx=x+w/2; p.dataset.cy=y+h/2; p.dataset.w=w; p.dataset.h=h})}
 function focusPrint(i){const tb=$('#bench-tb'), ps=[...tb.querySelectorAll('.print')];
   ps.forEach(p=>{p.classList.remove('focus');p.style.removeProperty('--fx');p.style.removeProperty('--fy');p.style.removeProperty('--k')});
@@ -357,7 +383,7 @@ function focusPrint(i){const tb=$('#bench-tb'), ps=[...tb.querySelectorAll('.pri
 function openBench(k,btn){const [t,imgs]=LAB[k]; const b=$('#bench'), tb=$('#bench-tb'); $('#bench-t').textContent=t;
   tb.querySelectorAll('.print').forEach(x=>x.remove());
   imgs.forEach((n,i)=>{const p=document.createElement('button'); p.className='print deal'; p.dataset.ar=AR[n]||1; p.setAttribute('aria-label',t.slice(2)+' image '+(i+1));
-    p.innerHTML=`<img src="img/lab/${n}.webp" alt="">`; p.onclick=e=>{e.stopPropagation(); focusPrint(focusI===i?-1:i)}; tb.appendChild(p)});
+    p.innerHTML=n.endsWith('.mp4')?`<video src="img/lab/${n}" poster="img/lab/${n.replace('.mp4','-poster.webp')}" autoplay muted loop playsinline></video>`:`<img src="img/lab/${n}.webp" alt="">`; p.onclick=e=>{e.stopPropagation(); focusPrint(focusI===i?-1:i)}; tb.appendChild(p)});
   benchFrom=btn; focusI=-1; tb.classList.remove('zoomed'); b.classList.add('on'); layoutPrints();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.add('in'); tb.querySelectorAll('.print').forEach((p,i)=>setTimeout(()=>p.classList.remove('deal'),reduce?0:60+i*55))}));
   $('#bench .x').focus()}
@@ -365,7 +391,25 @@ function closeBench(){const b=$('#bench'); if(!b.classList.contains('on')) retur
 $$('.spec').forEach(x=>x.onclick=()=>openBench(x.dataset.p,x));
 addEventListener('resize',()=>{if($('#bench').classList.contains('on')){layoutPrints(); if(focusI>=0) focusPrint(focusI)}});
 $('#bench').onclick=e=>{if(e.target.id==='bench') closeBench(); else if(e.target.id==='bench-tb') focusI>=0?focusPrint(-1):closeBench()}; $('#bench .x').onclick=closeBench;
-addEventListener('keydown',e=>{if($('#bench').classList.contains('on')){if(e.key==='Escape'){focusI>=0?focusPrint(-1):closeBench()} else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault(); const n=$$('#bench-tb .print').length; focusPrint(((focusI<0?(e.key==='ArrowRight'?-1:0):focusI)+(e.key==='ArrowRight'?1:-1)+n)%n)} return} const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
+
+/* lab TV channels: add more as {v:video, url:site, t:label}; a channel with no video shows static */
+const TV=[{v:'img/lab/txt1.mp4',p:'img/lab/txt1-poster.webp',t:'system log',url:''},{t:'more soon'}];
+let tvc=0, tvZoom=false;
+function tvShow(i,flip){tvc=(i+TV.length)%TV.length; const c=TV[tvc], sc=$('#tvscr');
+  sc.className='tvscr'+(c.v?'':' static'); sc.innerHTML=c.v?`<video src="${c.v}" poster="${c.p||''}" autoplay muted loop playsinline></video>`:'';
+  const ch=$('#tvch'); ch.textContent='CH '+String(tvc+1).padStart(2,'0'); ch.classList.add('on'); clearTimeout(ch._t); ch._t=setTimeout(()=>ch.classList.remove('on'),1400);
+  if(flip){const t=$('#tv'); t.classList.remove('flip'); t.offsetWidth; t.classList.add('flip')} tvHint()}
+function tvHint(){const c=TV[tvc]; $('#tvhint').textContent=(c.url?'click the screen to open it · ':'')+'knobs change the channel · esc to step back'}
+function tvIn(){if(tvZoom) return; const cs=getComputedStyle(document.documentElement), g=v=>parseFloat(cs.getPropertyValue(v))||0;
+  const Ws=g('--ws'), Hs=g('--hs'), ox=g('--ox'), oy=g('--oy'), dy=g('--dy');
+  const cx=1094+63.5+18, cy=483+49+dy+8, k=Math.min(Ws*.48/127, Hs*.5/98), tx=(Ws/2-ox)-cx*k, ty=(Hs/2-oy)-cy*k;
+  $('#v-lab>.c').style.transform=`translate(${tx}px,${ty}px) scale(${k})`; tvZoom=true; document.body.classList.add('tvzoom'); $('#tv').setAttribute('aria-label',TV[tvc].url?'Open this in a new tab':'TV screen')}
+function tvOut(){if(!tvZoom) return; $('#v-lab>.c').style.transform=''; tvZoom=false; document.body.classList.remove('tvzoom'); $('#tv').setAttribute('aria-label','Look closer at the TV')}
+$('#tv').onclick=e=>{e.stopPropagation(); if(!tvZoom) return tvIn(); const u=TV[tvc].url; if(u) window.open(u,'_blank','noopener')};
+$$('.knob').forEach(k=>k.onclick=e=>{e.stopPropagation(); tvShow(tvc+1,true)});
+$('#v-lab').addEventListener('click',()=>{if(tvZoom) tvOut()});
+tvShow(0); addEventListener('resize',()=>{if(tvZoom){tvZoom=false;tvIn()}});
+addEventListener('keydown',e=>{if(tvZoom){if(e.key==='Escape'||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();tvOut()} else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tvShow(tvc+(e.key==='ArrowRight'?1:-1),true)} return} if($('#bench').classList.contains('on')){if(e.key==='Escape'){focusI>=0?focusPrint(-1):closeBench()} else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault(); const n=$$('#bench-tb .print').length; focusPrint(((focusI<0?(e.key==='ArrowRight'?-1:0):focusI)+(e.key==='ArrowRight'?1:-1)+n)%n)} return} const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
 let tx=0,ty=0;
 addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
