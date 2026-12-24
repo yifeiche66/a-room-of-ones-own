@@ -115,11 +115,11 @@ body.dark .eye .st{stroke:#111}
 .notme:hover{opacity:.6}
 .capl{z-index:21}
 #v-down.waking .blur.capl{filter:none}
-.notme span{padding:3px 12px;transition:background .2s,color .2s}
+.notme span{padding:3px 12px}
 /* once clicked, the words become a spoken caption, not a button, until the eyes reopen */
-.notme.said{cursor:default;pointer-events:none}
-.notme.said:hover{opacity:1}
-.notme.said span{background:#000;color:#fff}
+.notme.said,.notme.busy{cursor:default;pointer-events:none}
+.notme.said:hover,.notme.busy:hover{opacity:1}
+.notme.said span{background:#000;color:#fff;transition:background .15s,color .15s}
 .feet{position:absolute;left:calc(var(--ox)*1px);bottom:0;width:1512px;height:0}
 .feet img{position:absolute;cursor:pointer}
 
@@ -142,8 +142,8 @@ body.dark .eye .st{stroke:#111}
   background-image:linear-gradient(to right,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px);background-size:32px 32px}
 #bench.in .table{opacity:1;translate:0 0}
 #bench .tag{position:absolute;left:28px;top:22px;margin:0;font:28px/1 "Char Hand",cursive;rotate:-2deg;z-index:400;pointer-events:none}
-#bench .x{position:absolute;right:18px;top:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;z-index:401;opacity:.75}#bench .x:hover{opacity:1}
-#bench .hint{position:absolute;left:28px;bottom:16px;margin:0;font-size:13px;opacity:.55;z-index:400;pointer-events:none}
+#bench .x{position:absolute;right:24px;top:22px;display:inline-flex;align-items:center;gap:8px;font:13px/1 ui-monospace,Menlo,monospace;color:var(--ink);z-index:401;opacity:.85}#bench .x:hover{opacity:1}
+#bench .hint{position:absolute;left:28px;bottom:18px;margin:0;display:flex;gap:18px;font:13px/1 ui-monospace,Menlo,monospace;opacity:.85;z-index:400;pointer-events:none}
 .print{position:absolute;padding:0;border:0;background:#fff;cursor:zoom-in;box-shadow:0 2px 3px rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.16);
   transform:translate(var(--fx,0),var(--fy,0)) rotate(var(--r)) scale(var(--k,1));transition:transform .45s cubic-bezier(.2,.8,.25,1),box-shadow .3s,opacity .3s;opacity:0}
 .print video,.print img{display:block;width:100%;height:100%;object-fit:cover;border:5px solid #fff;pointer-events:none}
@@ -166,13 +166,27 @@ body.dark .eye .st{stroke:#111}
 .tvch.on{opacity:1}
 .tv.flip .tvscr{animation:tvflip .32s ease-out}
 @keyframes tvflip{0%{filter:brightness(3) contrast(.4);transform:scaleY(.04)}60%{transform:scaleY(1.05)}100%{filter:none;transform:none}}
-.knob{width:15px;height:13px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.knob{width:14px;height:14px;padding:0;border:0;background:none;cursor:pointer;display:block}
+.knob .kn{width:100%;height:100%;display:block;rotate:var(--a,0deg);transition:rotate .25s cubic-bezier(.3,1.6,.5,1)}
+.knob:hover .kn{stroke:#2b5cff}
 .tv:focus-visible{outline:none}
-.knob:hover{background:rgba(120,160,255,.25)}
+
 body.tvzoom .arw,body.tvzoom #tip{opacity:0;pointer-events:none}
 body.tvzoom .tv{cursor:pointer}
 #tvhint{position:fixed;left:50%;bottom:22px;translate:-50% 8px;z-index:40;margin:0;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s .5s,translate .3s .5s;white-space:nowrap}
-body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
+body.tvzoom #tvhint{opacity:0}
+
+/* game-style control prompts, shared by every control tutorial in the room */
+.hud{position:fixed;top:20px;z-index:60;display:flex;gap:18px;align-items:center;margin:0;font:13px/1 ui-monospace,Menlo,monospace;letter-spacing:.02em;color:var(--ink);opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .3s,translate .3s}
+.hud.l{left:24px}.hud.r{right:24px}
+.hud.on{opacity:.85;translate:0 0}
+.k{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.cap{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border:1px solid var(--ink);border-radius:5px;box-shadow:0 2px 0 var(--ink);background:var(--bg);font:600 11px/1 ui-monospace,Menlo,monospace;translate:0 -1px}
+.cap.ic{padding:0;border:0;box-shadow:none;background:none}
+.kn{width:22px;height:22px;fill:var(--bg);stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
+button.k{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
+.hud:not(.on) button{pointer-events:none!important}
+button.k:hover .cap{translate:0 1px;box-shadow:0 1px 0 var(--ink)}
 /* first-person blink when swapping feet */
 .lid{position:absolute;left:-40%;width:180%;height:62%;background:#050505;z-index:20;pointer-events:none;visibility:hidden;transition:transform .17s cubic-bezier(.6,0,.9,.6),visibility 0s .17s}
 .lid.t{top:0;border-radius:0 0 50% 50%/0 0 40% 40%;transform:translateY(-102%)}
@@ -251,7 +265,7 @@ body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
     <div class="abs title" style="left:1231.3px;top:60.27px;width:72.26px;height:77.2px;display:grid;place-items:center"><span style="rotate:9.38deg">Lab</span></div>
     <button class="abs tv bot" id="tv" aria-label="Look closer at the TV" style="left:1068px;top:475px;width:168px;height:109px"><span class="tvscr" id="tvscr"></span><span class="tvfx"></span><span class="tvch" id="tvch"></span></button>
     <img class="abs inv bot cab" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
-    <button class="abs knob bot" aria-label="Next channel" style="left:1238px;top:499px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:514px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:528px"></button>
+    <button class="abs knob bot" aria-label="Next channel" style="left:1238px;top:498px"><svg class="kn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 10V3.4"/></svg></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:513px"><svg class="kn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 10V3.4"/></svg></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:527px"><svg class="kn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 10V3.4"/></svg></button>
     <div class="abs shelf mid" style="left:190px;top:150px;width:744px;height:496px"></div>
     <button class="spec mid" data-p="txt" style="left:336px;top:166px;width:80px;height:100px;--t:-4deg" aria-label="txt experiments"><img src="img/lab/txt4.webp" alt=""><span class="glow">/ txt experiments</span></button><button class="spec mid" data-p="grad" style="left:708px;top:290px;width:80px;height:100px;--t:3deg" aria-label="scad grad show"><img src="img/lab/grad1.webp" alt=""><span class="glow">/ scad grad show</span></button><button class="spec mid" data-p="revair" style="left:460px;top:414px;width:80px;height:100px;--t:-2deg" aria-label="revair"><img src="img/lab/revair5.webp" alt=""><span class="glow">/ revair</span></button><button class="spec mid" data-p="flux" style="left:832px;top:538px;width:80px;height:100px;--t:2deg" aria-label="scad flux"><img src="img/lab/flux1.webp" alt=""><span class="glow">/ scad flux</span></button>
   </div></section>
@@ -303,7 +317,8 @@ body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
 </main>
 
 <p id="tvhint"></p>
-<div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="table" id="bench-tb"><p class="tag" id="bench-t"></p><button class="x" aria-label="Put it back">✕</button><p class="hint">click a print to look closer · ← → to flip through · esc or click the floor to put it back</p></div></div>
+<div class="hud l" id="tvhud-l"></div><div class="hud r" id="tvhud-r"><button class="k" id="tvback"><span class="cap">ESC</span>go back</button></div>
+<div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="table" id="bench-tb"><p class="tag" id="bench-t"></p><button class="x k" aria-label="Put it back"><span class="cap">ESC</span>put back</button><p class="hint"><span class="k"><span class="cap">click</span>look closer</span><span class="k"><span class="cap">←</span><span class="cap">→</span>flip through</span></p></div></div>
 <script>
 /* force muted autoplay for videos inserted via innerHTML (Safari/Chrome can leave them paused) */
 function kickVid(v){v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('preload','auto');const go=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{})};if(v.readyState>=2)go();else v.addEventListener('canplay',go,{once:true});go()}
@@ -360,7 +375,7 @@ function go(dir){
   else if(dir==='U'&&pitch<1){pitch++;dy=-1}
   else if(dir==='D'&&pitch>-1){pitch--;dy=1}
   else return;
-  $('#tip').classList.remove('on'); slide(from,viewEl(),dx,dy); if(!pitch) history.replaceState(null,'','#'+WALLS[wall]); setUI();
+  $('#tip').classList.remove('on'); slide(from,viewEl(),dx,dy); if(!pitch) setURL(WALLS[wall]); setUI();
 }
 $('#aL').onclick=()=>go('L'); $('#aR').onclick=()=>go('R'); $('#aU').onclick=()=>go('U'); $('#aD').onclick=()=>go('D');
 
@@ -406,14 +421,16 @@ function tvShow(i,flip){tvc=(i+TV.length)%TV.length; const c=TV[tvc], sc=$('#tvs
   sc.className='tvscr'+(c.v?'':' static'); sc.innerHTML=c.v?`<video src="${c.v}" poster="${c.p||''}" autoplay muted loop playsinline></video>`:'';
   const ch=$('#tvch'); ch.textContent='CH '+String(tvc+1).padStart(2,'0'); ch.classList.add('on'); clearTimeout(ch._t); ch._t=setTimeout(()=>ch.classList.remove('on'),1400);
   if(flip){const t=$('#tv'); t.classList.remove('flip'); t.offsetWidth; t.classList.add('flip')} tvHint()}
-function tvHint(){const c=TV[tvc]; $('#tvhint').textContent=(c.url?'click the screen to open it · ':'')+'knobs change the channel · esc to step back'}
+const KNOB='<svg class="kn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 10V3.4"/></svg>';
+function tvHint(){const c=TV[tvc]; $('#tvhud-l').innerHTML=`<span class="k"><span class="cap ic">${KNOB}</span>change channel</span>`+(c.url?'<span class="k"><span class="cap">click</span>open site</span>':'')}
 function tvIn(){if(tvZoom) return; const cs=getComputedStyle(document.documentElement), g=v=>parseFloat(cs.getPropertyValue(v))||0;
   const Ws=g('--ws'), Hs=g('--hs'), ox=g('--ox'), oy=g('--oy'), dy=g('--dy');
   const cx=1157, cy=534+dy, k=Math.min(Ws*.74/224, Hs*.8/140), tx=(Ws/2-ox)-cx*k, ty=(Hs/2-oy)-cy*k;
-  $('#v-lab>.c').style.transform=`translate(${tx}px,${ty}px) scale(${k})`; tvZoom=true; document.body.classList.add('tvzoom'); $('#tv').setAttribute('aria-label',TV[tvc].url?'Open this in a new tab':'TV screen')}
-function tvOut(){if(!tvZoom) return; $('#v-lab>.c').style.transform=''; tvZoom=false; document.body.classList.remove('tvzoom'); $('#tv').setAttribute('aria-label','Look closer at the TV')}
+  $('#v-lab>.c').style.transform=`translate(${tx}px,${ty}px) scale(${k})`; tvZoom=true; document.body.classList.add('tvzoom'); $$('#tvhud-l,#tvhud-r').forEach(h=>h.classList.add('on')); $('#tv').setAttribute('aria-label',TV[tvc].url?'Open this in a new tab':'TV screen')}
+function tvOut(){if(!tvZoom) return; $('#v-lab>.c').style.transform=''; tvZoom=false; document.body.classList.remove('tvzoom'); $$('#tvhud-l,#tvhud-r').forEach(h=>h.classList.remove('on')); $('#tv').setAttribute('aria-label','Look closer at the TV')}
 $('#tv').onclick=e=>{e.stopPropagation(); if(!tvZoom) return tvIn(); const u=TV[tvc].url; if(u) window.open(u,'_blank','noopener')};
-$$('.knob').forEach(k=>k.onclick=e=>{e.stopPropagation(); tvShow(tvc+1,true)});
+$$('.knob').forEach(k=>k.onclick=e=>{e.stopPropagation(); k._a=(k._a||0)+60; k.style.setProperty('--a',k._a+'deg'); tvShow(tvc+1,true)});
+$('#tvback').onclick=e=>{e.stopPropagation(); tvOut()};
 $('#v-lab').addEventListener('click',()=>{if(tvZoom) tvOut()});
 tvShow(0); addEventListener('resize',()=>{if(tvZoom){tvZoom=false;tvIn()}});
 addEventListener('keydown',e=>{if(tvZoom){if(e.key==='Escape'||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();tvOut()} else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tvShow(tvc+(e.key==='ArrowRight'?1:-1),true)} return} if($('#bench').classList.contains('on')){if(e.key==='Escape'){focusI>=0?focusPrint(-1):closeBench()} else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault(); const n=$$('#bench-tb .print').length; focusPrint(((focusI<0?(e.key==='ArrowRight'?-1:0):focusI)+(e.key==='ArrowRight'?1:-1)+n)%n)} return} const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(k){e.preventDefault();go(k)}});
@@ -483,24 +500,31 @@ let foot=0, swapping=false;
 function drawFeet(){const [n,l,t,w,h]=FEET[foot]; $('#feet').innerHTML=`<img class="inv" src="img/feet-${n}.webp" alt="your feet" style="left:${l}px;bottom:${800-t-h}px;width:${w}px;height:${h}px">`}
 function swapFeet(){
   if(swapping) return; swapping=true; const v=$('#v-down'), n=$('#notme'), ms=reduce?0:180;
-  n.classList.add('said'); n.blur();
+  n.classList.add('said','busy'); n.blur();
   v.classList.add('blink');
-  setTimeout(()=>{foot=(foot+1)%FEET.length; drawFeet(); v.classList.add('waking'); v.classList.remove('blink')},ms+60);
+  setTimeout(()=>{foot=(foot+1)%FEET.length; drawFeet(); n.classList.remove('said'); v.classList.add('waking'); v.classList.remove('blink')},ms+60);
   setTimeout(()=>v.classList.remove('waking'),ms*2+380);
-  setTimeout(()=>{n.classList.remove('said'); swapping=false},ms*2+1100);
+  setTimeout(()=>{n.classList.remove('busy'); swapping=false},ms*2+1100);
 }
 $('#notme').onclick=swapFeet; $('#notme').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swapFeet()}};
 $('#feet').onclick=swapFeet;
 
-/* hash routes: #intro #work #lab #playground, plus #work-ghost #work-okx #work-comove */
+/* routes: /intro /work /lab /playground, plus /work-ghost /work-okx /work-comove.
+   Clean paths on the real site (404.html sends deep links back here); #hash elsewhere (artifact preview, local files). Old # links still work. */
+function isRoute(x){return WALLS.includes((x||'').split('-')[0])}
+const CLEAN=/(^|\.)yifeichen\.space$|\.github\.io$/.test(location.hostname);
+const BASE=(()=>{const seg=location.pathname.split('/').pop(); return isRoute(seg)?location.pathname.slice(0,-seg.length):location.pathname.replace(/[^/]*$/,'')})();
+function curRoute(){const h=location.hash.slice(1); if(isRoute(h)) return h; const seg=location.pathname.split('/').pop(); return isRoute(seg)?seg:''}
+function setURL(r){try{history.replaceState(null,'',CLEAN?BASE+r:'#'+r)}catch(e){}}
 function route(){
-  const [w,c]=location.hash.slice(1).split('-'); const i=WALLS.indexOf(w); if(i<0) return;
+  const r=curRoute(); if(CLEAN&&location.hash) setURL(r);
+  const [w,c]=r.split('-'); const i=WALLS.indexOf(w); if(i<0) return;
   if(pitch||i!==wall){const from=viewEl(); const d=(i-wall+4)%4===3?-1:1; wall=i; const dy=pitch; pitch=0; slide(from,viewEl(),dy?0:d,dy); setUI();}
   if(w==='work'&&c){const k=CASES.findIndex(x=>x[0].co===c); if(k>=0) show(k,0,'Y',1)}
 }
 addEventListener('hashchange',route);
 
-const h0=location.hash.slice(1).split('-'); wall=Math.max(0,WALLS.indexOf(h0[0]));
+const r0=curRoute(), h0=r0.split('-'); if(CLEAN&&r0&&location.hash) setURL(r0); wall=Math.max(0,WALLS.indexOf(h0[0]));
 viewEl().classList.add('on'); show(0,0); drawFeet(); setUI();
 if(h0[1]){const k=CASES.findIndex(x=>x[0].co===h0[1]); if(k>=0) show(k,0)}
 }

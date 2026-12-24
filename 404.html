@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A room of one's own</title>
+<script>
+/* GitHub Pages has no rewrites: a deep link like /work lands here, so send it to the room as /#work; the room then swaps the address back to /work. */
+(function(){var seg=location.pathname.replace(/\/+$/,'').split('/').pop();
+location.replace('/'+(/^(intro|work|lab|playground)(-[a-z]+)?$/.test(seg)?'#'+seg:''))})();
+</script></head><body></body></html>
