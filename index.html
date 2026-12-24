@@ -56,7 +56,7 @@ body.dark .inv{filter:invert(1)}
 .tip.on{opacity:1}
 
 /* works */
-.screen{left:160px;top:144px;width:910.366px;height:540px;background:#4e4e4e;overflow:hidden}
+.screen{left:160px;top:112px;width:910.366px;height:540px;background:#4e4e4e;overflow:hidden}
 .slide{position:absolute;inset:0}
 .slide .ph{position:absolute;left:0;right:0;top:262px;margin:0;text-align:center;color:#fff;font-size:16px;padding:0 40px}
 .slide .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -186,7 +186,8 @@ body.tvzoom #tvhint{opacity:0}
 .hud{position:fixed;top:20px;z-index:60;display:flex;gap:18px;align-items:center;margin:0;font:13px/1 ui-monospace,Menlo,monospace;letter-spacing:.02em;color:var(--ink);opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .3s,translate .3s}
 .hud.l{left:24px}.hud.r{right:24px}
 .hud.on{opacity:.85;translate:0 0}
-.hud.br{top:auto;bottom:22px;right:24px;flex-direction:column;align-items:flex-start;gap:10px;translate:0 6px;background:var(--bg);padding:8px 10px;border-radius:6px}
+.hud.br{position:absolute;z-index:0;top:auto;bottom:22px;right:24px;flex-direction:column;align-items:flex-start;gap:10px;translate:0 6px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 6px var(--bg)}
+#v-work>.c{z-index:1}
 .hud.br.on{translate:0 0}
 .rb{width:20px;height:20px;fill:var(--ink)}.rb path{fill:var(--bg)}
 .hud .pair{display:inline-flex;gap:3px}
@@ -257,7 +258,7 @@ button.k:hover .cap{translate:0 1px;box-shadow:0 1px 0 var(--ink)}
   </div></section>
 
   <!-- 02 works -->
-  <section class="view" id="v-work" aria-label="Works wall"><div class="c">
+  <section class="view" id="v-work" aria-label="Works wall"><div class="hud br" id="rhud"><span class="k"><span class="pair"><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(0 10 10)"/></svg><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(180 10 10)"/></svg></span>switch project</span><span class="k"><span class="pair"><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(-90 10 10)"/></svg><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(90 10 10)"/></svg></span>flip through</span></div><div class="c">
     <div class="abs title" style="left:1216px;top:60px;width:106.35px;height:83.64px;display:grid;place-items:center"><span style="rotate:10deg">Works</span></div>
     <div class="abs screen mid" id="screen"><div id="scr"></div><div class="lampglow"></div><div class="proj"></div><div class="shutter"></div><span class="count" id="count"></span></div>
     <div class="abs role mid" id="role"></div>
@@ -327,7 +328,6 @@ button.k:hover .cap{translate:0 1px;box-shadow:0 1px 0 var(--ink)}
 </main>
 
 <p id="tvhint"></p>
-<div class="hud br" id="rhud"><span class="k"><span class="pair"><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(0 10 10)"/></svg><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(180 10 10)"/></svg></span>switch project</span><span class="k"><span class="pair"><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(-90 10 10)"/></svg><svg class="rb" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5.5L14 13H6Z" transform="rotate(90 10 10)"/></svg></span>flip through</span></div>
 <div class="hud l" id="tvhud-l"></div><div class="hud r" id="tvhud-r"><button class="k" id="tvback"><span class="cap">ESC</span>go back</button></div>
 <div id="bench" role="dialog" aria-modal="true" aria-labelledby="bench-t"><div class="table" id="bench-tb"><p class="tag" id="bench-t"></p><button class="x k" aria-label="Put it back"><span class="cap">ESC</span>put back</button><p class="hint"><span class="k"><span class="cap">click</span>look closer</span><span class="k"><span class="cap">←</span><span class="cap">→</span>flip through</span></p></div></div>
 <script>
@@ -372,8 +372,8 @@ addEventListener('resize',fit); fit();
 const viewEl=()=>pitch===1?$('#v-up'):pitch===-1?$('#v-down'):$('#v-'+WALLS[wall]);
 function placeRhud(){const h=$('#rhud'), r=$('.remote').getBoundingClientRect(); h.style.bottom='22px'; const b=h.getBoundingClientRect();
   if(b.left<r.right+16&&b.bottom>r.top) h.style.bottom=Math.max(22,innerHeight-r.top+14)+'px'}
-addEventListener('resize',placeRhud);
-function setUI(){ $('#rhud').classList.toggle('on',WALLS[wall]==='work'&&pitch===0); if(WALLS[wall]==='work') requestAnimationFrame(placeRhud); $('#aL').hidden=$('#aR').hidden=pitch!==0; $('#aU').hidden=pitch===1; $('#aD').hidden=pitch===-1; }
+
+function setUI(){ $('#rhud').classList.toggle('on',WALLS[wall]==='work'&&pitch===0);  $('#aL').hidden=$('#aR').hidden=pitch!==0; $('#aU').hidden=pitch===1; $('#aD').hidden=pitch===-1; }
 function slide(from,to,dx,dy){
   if(from===to) return;
   const ms=reduce?0:520, ease='cubic-bezier(.65,0,.25,1)';
