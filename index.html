@@ -156,12 +156,13 @@ body.dark .eye .st{stroke:#111}
 
 /* lab TV: small screen in the room; click to lean in close, knobs change the channel */
 #v-lab>.c{transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.2,1)}
-.tv{padding:0;border:0;background:#0b0b0b;border-radius:20%/24%;overflow:hidden;cursor:zoom-in}
+.cab{pointer-events:none}
+.tv{padding:0;border:0;background:#0b0b0b;border-radius:12%/16%;overflow:hidden;cursor:zoom-in}
 .tvscr,.tvscr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tvscr.static{background:#222 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:60px 60px;animation:tvstatic .25s steps(3) infinite}
 @keyframes tvstatic{0%{background-position:0 0}33%{background-position:-23px 11px}66%{background-position:17px -19px}}
 .tvfx{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(90% 90% at 50% 45%,rgba(255,255,255,.08),transparent 60%,rgba(0,0,0,.45));box-shadow:inset 0 0 10px rgba(0,0,0,.7)}
-.tvch{position:absolute;right:8%;top:7%;font:9px/1 ui-monospace,Menlo,monospace;color:#9f9;text-shadow:0 0 3px #3f3;opacity:0;transition:opacity .2s}
+.tvch{position:absolute;right:15%;top:14%;font:9px/1 ui-monospace,Menlo,monospace;color:#9f9;text-shadow:0 0 3px #3f3;opacity:0;transition:opacity .2s}
 .tvch.on{opacity:1}
 .tv.flip .tvscr{animation:tvflip .32s ease-out}
 @keyframes tvflip{0%{filter:brightness(3) contrast(.4);transform:scaleY(.04)}60%{transform:scaleY(1.05)}100%{filter:none;transform:none}}
@@ -248,9 +249,9 @@ body.tvzoom #tvhint{opacity:.7;translate:-50% 0}
   <!-- 03 lab -->
   <section class="view" id="v-lab" aria-label="Lab wall"><div class="c">
     <div class="abs title" style="left:1231.3px;top:60.27px;width:72.26px;height:77.2px;display:grid;place-items:center"><span style="rotate:9.38deg">Lab</span></div>
-    <img class="abs inv bot" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
-    <button class="abs tv bot" id="tv" aria-label="Look closer at the TV" style="left:1094px;top:483px;width:129px;height:100px"><span class="tvscr" id="tvscr"></span><span class="tvfx"></span><span class="tvch" id="tvch"></span></button>
-    <button class="abs knob bot" aria-label="Next channel" style="left:1231px;top:499px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1232px;top:514px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1232px;top:528px"></button>
+    <button class="abs tv bot" id="tv" aria-label="Look closer at the TV" style="left:1068px;top:475px;width:168px;height:109px"><span class="tvscr" id="tvscr"></span><span class="tvfx"></span><span class="tvch" id="tvch"></span></button>
+    <img class="abs inv bot cab" src="img/lab-cabinet.webp" alt="cabinet with a small TV" style="left:1045px;top:464px;width:287px;height:301px">
+    <button class="abs knob bot" aria-label="Next channel" style="left:1238px;top:499px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:514px"></button><button class="abs knob bot" aria-label="Next channel" style="left:1239px;top:528px"></button>
     <div class="abs shelf mid" style="left:190px;top:150px;width:744px;height:496px"></div>
     <button class="spec mid" data-p="txt" style="left:336px;top:166px;width:80px;height:100px;--t:-4deg" aria-label="txt experiments"><img src="img/lab/txt4.webp" alt=""><span class="glow">/ txt experiments</span></button><button class="spec mid" data-p="grad" style="left:708px;top:290px;width:80px;height:100px;--t:3deg" aria-label="scad grad show"><img src="img/lab/grad1.webp" alt=""><span class="glow">/ scad grad show</span></button><button class="spec mid" data-p="revair" style="left:460px;top:414px;width:80px;height:100px;--t:-2deg" aria-label="revair"><img src="img/lab/revair5.webp" alt=""><span class="glow">/ revair</span></button><button class="spec mid" data-p="flux" style="left:832px;top:538px;width:80px;height:100px;--t:2deg" aria-label="scad flux"><img src="img/lab/flux1.webp" alt=""><span class="glow">/ scad flux</span></button>
   </div></section>
@@ -408,7 +409,7 @@ function tvShow(i,flip){tvc=(i+TV.length)%TV.length; const c=TV[tvc], sc=$('#tvs
 function tvHint(){const c=TV[tvc]; $('#tvhint').textContent=(c.url?'click the screen to open it · ':'')+'knobs change the channel · esc to step back'}
 function tvIn(){if(tvZoom) return; const cs=getComputedStyle(document.documentElement), g=v=>parseFloat(cs.getPropertyValue(v))||0;
   const Ws=g('--ws'), Hs=g('--hs'), ox=g('--ox'), oy=g('--oy'), dy=g('--dy');
-  const cx=1094+63.5+18, cy=483+49+dy+8, k=Math.min(Ws*.48/127, Hs*.5/98), tx=(Ws/2-ox)-cx*k, ty=(Hs/2-oy)-cy*k;
+  const cx=1157, cy=534+dy, k=Math.min(Ws*.74/224, Hs*.8/140), tx=(Ws/2-ox)-cx*k, ty=(Hs/2-oy)-cy*k;
   $('#v-lab>.c').style.transform=`translate(${tx}px,${ty}px) scale(${k})`; tvZoom=true; document.body.classList.add('tvzoom'); $('#tv').setAttribute('aria-label',TV[tvc].url?'Open this in a new tab':'TV screen')}
 function tvOut(){if(!tvZoom) return; $('#v-lab>.c').style.transform=''; tvZoom=false; document.body.classList.remove('tvzoom'); $('#tv').setAttribute('aria-label','Look closer at the TV')}
 $('#tv').onclick=e=>{e.stopPropagation(); if(!tvZoom) return tvIn(); const u=TV[tvc].url; if(u) window.open(u,'_blank','noopener')};
